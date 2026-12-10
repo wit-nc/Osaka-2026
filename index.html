@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 大阪・京都 6日5夜行程助手</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="大阪京都26" />
+  <meta name="theme-color" content="#B84A39" />
+  <link id="app-favicon" rel="icon" type="image/png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            stoneBg: '#F7F5F0',
+            ink: '#1E293B',
+            mutedInk: '#64748B',
+            terracotta: '#B84A39',
+            terracottaLight: '#FBECE9',
+            sage: '#2E6F5E',
+            sageLight: '#E8F3F0',
+            warmGold: '#B47B2B',
+            warmGoldLight: '#FDF4E6',
+            slateTag: '#475569',
+            slateTagLight: '#EEF2F6'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-shadow {
+      box-shadow: 0 2px 12px -2px rgba(30, 41, 59, 0.06), 0 1px 3px -1px rgba(30, 41, 59, 0.04);
+    }
+    .local-map-canvas {
+      background-color: #EFECE6;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .map-pin-btn {
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .map-pin-btn:hover,
+    .map-pin-btn.active {
+      transform: translate(-50%, -50%) scale(1.16);
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-bold tracking-tight text-ink">大阪・京都 6日5夜</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sageLight text-sage">2026.12.11–16</span>
+        </div>
+        <p id="progress-text" class="text-xs text-mutedInk mt-0.5">已完成 0 / 0 個行程節點</p>
+      </div>
+      <button
+        type="button"
+        onclick="openModal('bookings-modal')"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-terracotta hover:bg-[#9E3D2E] text-white text-xs font-semibold shadow-sm transition active:scale-95"
+      >
+        <span>🎫</span>
+        <span>訂位・酒店</span>
+      </button>
+    </div>
+
+    <!-- 每日分頁切換列 -->
+    <nav id="day-tabs" class="max-w-2xl mx-auto px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="每日行程分頁"></nav>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-4 space-y-4">
+    <!-- 6 日區域動線總覽視圖 -->
+    <section id="overview-section" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 card-shadow">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h1 class="text-base font-bold text-ink">6 日區域動線總覽</h1>
+            <p class="text-xs font-semibold text-terracotta mt-0.5">一眼睇晒每日主要區域・點擊地圖標註或日卡跳轉詳情</p>
+          </div>
+          <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sageLight text-sage">
+            關西・大阪・京都
+          </span>
+        </div>
+        <p class="text-xs text-mutedInk mt-2 leading-relaxed">
+          整趟行程以心齋橋為住宿基地，Day 1 落機先去臨空城 Outlet，Day 2 逛南船場與梅田，Day 3 走天王寺／新世界接東大阪，Day 4 平日往返京都，Day 5 留守北浜與心齋橋慶生，Day 6 心齋橋收尾後返關西機場。
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200/80 card-shadow overflow-hidden">
+        <div class="p-3.5 sm:p-4 border-b border-stone-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-terracottaLight text-terracotta flex items-center justify-center text-sm">🧭</span>
+            <div>
+              <h2 class="text-sm font-bold text-ink">每日去邊一區・標註地圖</h2>
+              <p class="text-[11px] text-mutedInk">D1–D6 區域分佈與跨區動線標註</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stoneBg text-mutedInk">互動標註</span>
+        </div>
+
+        <div id="overview-interactive-map" class="local-map-canvas relative w-full h-72 sm:h-80 overflow-hidden select-none">
+          <svg id="overview-map-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+          <div id="overview-map-layer" class="absolute inset-0 z-20"></div>
+        </div>
+
+        <div class="px-3.5 py-2.5 bg-stoneBg/70 border-t border-stone-100 flex flex-wrap items-center gap-2 text-[11px] text-mutedInk">
+          <span class="font-semibold text-ink">圖例：</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-terracotta inline-block"></span>跨區／機場／京都</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-warmGold inline-block"></span>逛街／美食主力區</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sage inline-block"></span>市區／河畔慢遊區</span>
+        </div>
+      </div>
+
+      <div id="overview-day-cards" class="space-y-3"></div>
+    </section>
+
+    <!-- 行程總覽摘要橫幅 -->
+    <section id="day-banner" class="bg-white rounded-2xl p-4 border border-stone-200/80 card-shadow"></section>
+
+    <!-- 當日全地點地圖概覽卡片 -->
+    <section id="day-map-card" class="bg-white rounded-2xl border border-stone-200/80 card-shadow overflow-hidden">
+      <div class="p-3.5 sm:p-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-terracottaLight text-terracotta flex items-center justify-center text-sm">🗺️</span>
+          <div>
+            <h2 id="map-card-title" class="text-sm font-bold text-ink">當日地點總覽地圖</h2>
+            <p id="map-card-subtitle" class="text-[11px] text-mutedInk">點擊編號 Pin 或下方地點快速定位（候選顯示 2A / 2B 等）</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="toggle-map-btn"
+            onclick="toggleMapCollapse()"
+            class="px-2.5 py-1.5 rounded-lg bg-stoneBg hover:bg-stone-200/70 text-xs font-semibold text-ink border border-stone-200/80 transition active:scale-95"
+          >
+            收合地圖
+          </button>
+          <a
+            id="google-multistop-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-lg bg-terracotta hover:bg-[#9E3D2E] text-white text-xs font-semibold transition active:scale-95"
+          >
+            Google Maps 睇晒當日路線 ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- 本地互動座標地圖畫布 -->
+      <div id="map-wrapper" class="relative transition-all duration-300">
+        <div id="daily-interactive-map" class="local-map-canvas relative w-full h-64 sm:h-72 overflow-hidden select-none">
+          <svg id="map-route-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+          <div id="map-pins-layer" class="absolute inset-0 z-20"></div>
+          <div id="map-selected-popup" class="hidden absolute bottom-3 left-3 right-28 z-30 bg-white/95 border border-stone-200/90 rounded-xl p-2.5 shadow-lg"></div>
+        </div>
+        <button
+          type="button"
+          onclick="fitMapToCurrentDay()"
+          class="absolute bottom-3 right-3 z-30 px-2.5 py-1.5 rounded-lg bg-white/95 text-ink text-[11px] font-semibold shadow-md border border-stone-200 hover:bg-white active:scale-95 transition"
+        >
+          ⌖ 顯示全部 Pin
+        </button>
+      </div>
+
+      <!-- 快速跳轉地點膠囊列 -->
+      <div class="px-3.5 py-2.5 bg-stoneBg/70 border-t border-stone-100">
+        <div id="map-pin-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- 行程卡片列表 -->
+    <section id="itinerary-list" class="space-y-3.5"></section>
+
+    <!-- 隨身手記區 -->
+    <section class="bg-white rounded-2xl p-4 border border-stone-200/80 card-shadow space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📝</span>
+          <h2 class="text-sm font-bold text-ink">隨身手記・買嘢清單</h2>
+        </div>
+        <span class="text-[11px] text-sage font-medium bg-sageLight px-2 py-0.5 rounded-full">自動儲存</span>
+      </div>
+      <textarea
+        id="personal-memo"
+        rows="3"
+        placeholder="記低想買嘅運動鞋款、茶葉型號、或俾表姐一家嘅手信備忘..."
+        class="w-full rounded-xl bg-stoneBg border border-stone-200/90 p-3 text-xs text-ink placeholder:text-mutedInk focus:outline-none focus:ring-2 focus:ring-sage/40 leading-relaxed"
+      ></textarea>
+    </section>
+  </main>
+
+  <!-- 訂位與酒店資訊彈窗 -->
+  <div id="bookings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4" onclick="handleBackdropClick(event, 'bookings-modal')">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-ink">🎫 航班、酒店與確認訂位</h2>
+          <p class="text-xs text-mutedInk">點擊即可複製地址或預約編號</p>
+        </div>
+        <button type="button" onclick="closeModal('bookings-modal')" class="w-8 h-8 rounded-full bg-stoneBg text-mutedInk hover:text-ink flex items-center justify-center text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-stoneBg border border-stone-200/60 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink text-sm">✈️ 香港航空航班資訊</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-sageLight text-sage">已確認</span>
+          </div>
+          <p class="text-mutedInk">去程 12/11（五）：<strong class="text-ink">HX614</strong> 預計 <strong class="text-ink">13:15</strong> 抵達關西機場（KIX）</p>
+          <p class="text-mutedInk">回程 12/16（三）：<strong class="text-ink">HX613</strong> 預計 <strong class="text-ink">20:05</strong> 關西機場起飛返港</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-terracottaLight/60 border border-terracotta/20 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink text-sm">🍽️ Bistrot d' Anjou（ビストロ ダ アンジュ）</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-terracotta text-white">12/12 20:30</span>
+          </div>
+          <p class="text-ink/85">2 位・禁煙餐桌席・用餐限時 2 小時・預約編號：<strong class="font-mono text-terracotta">L2PW6XA55K</strong></p>
+          <p class="text-mutedInk">大阪府大阪市中央区心斎橋筋2-6-18 心斎橋早川ビル B1F（Tel: 06-6211-6085）</p>
+          <p class="text-[11px] text-terracotta font-medium">⚠️ 無聯絡遲到逾 30 分鐘自動取消；當日取消每位收 ¥5,500</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyText('L2PW6XA55K', '已複製預約編號 L2PW6XA55K')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 font-medium text-ink active:scale-95 transition">
+              📋 複製編號
+            </button>
+            <button type="button" onclick="copyText('大阪府大阪市中央区心斎橋筋2-6-18 心斎橋早川ビル B1F', '已複製 Bistrot d Anjou 地址')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 font-medium text-ink active:scale-95 transition">
+              📋 複製地址
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Bistrot+d+Anjou+Shinsaibashi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ink text-white font-medium active:scale-95 transition">
+              📍 Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-warmGoldLight/70 border border-warmGold/25 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink text-sm">🥩 Matsusakagyu Yakiniku M Hanare Branch</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-warmGold text-white">12/15 17:00</span>
+          </div>
+          <p class="text-ink/85">老公生日聚餐・<strong class="text-ink">5 位</strong>（TableCheck 已確認・Tue 17:00 JST）</p>
+          <p class="text-mutedInk">〒542-0076 大阪府大阪市中央区難波1-5-24 だるまビル 2F</p>
+          <p class="text-[11px] text-warmGold font-medium">⚠️ 遲到請務必提前聯絡；逾 15 分鐘無聯絡可能受影響，如需取消請提前辦理</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyText('大阪府大阪市中央区難波1-5-24 だるまビル 2F', '已複製 Yakiniku M Hanare 地址')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 font-medium text-ink active:scale-95 transition">
+              📋 複製地址
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Matsusakagyu+Yakiniku+M+Hanare+Branch+Namba+1-5-24" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ink text-white font-medium active:scale-95 transition">
+              📍 Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sageLight/70 border border-sage/25 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink text-sm">🍲 Sukiyaki Ichiban Moriyama</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-sage text-white">12/13 19:30</span>
+          </div>
+          <p class="text-ink/85">2 位・已確認（Accepted）・預約編號：<strong class="font-mono text-sage">R9GLDD</strong></p>
+          <p class="text-mutedInk">大阪府東大阪市下小阪1-6-4 永井ビル 1F（週日 11:00–14:00、17:00–22:30）</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyText('R9GLDD', '已複製預約編號 R9GLDD')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 font-medium text-ink active:scale-95 transition">
+              📋 複製編號
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Sukiyaki+Ichiban+Moriyama+Higashiosaka" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ink text-white font-medium active:scale-95 transition">
+              📍 Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-stoneBg border border-stone-200/60 space-y-2">
+          <div>
+            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-sageLight text-sage mb-1">我哋入住酒店（12/11–16）</span>
+            <h3 class="font-bold text-ink">Candeo Hotels Osaka Shinsaibashi</h3>
+            <p class="text-xs text-mutedInk mt-0.5">大阪府大阪市中央区心斎橋筋2-7-12</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyText('大阪府大阪市中央区心斎橋筋2-7-12', '已複製 Candeo 酒店地址')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-medium text-ink active:scale-95 transition">
+              📋 複製地址
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Candeo+Hotels+Osaka+Shinsaibashi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-medium active:scale-95 transition">
+              📍 Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-stoneBg border border-stone-200/60 space-y-2">
+          <div>
+            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-warmGoldLight text-warmGold mb-1">表姐一家入住</span>
+            <h3 class="font-bold text-ink">Osaka Lebon Hotel（大阪雷本酒店）</h3>
+            <p class="text-xs text-mutedInk mt-0.5">大阪府大阪市中央区東心斎橋1-4-7</p>
+            <p class="text-[11px] text-mutedInk mt-0.5">12/15 晚聚餐後方便兩家人分頭搭的士或步行返回</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="copyText('大阪府大阪市中央区東心斎橋1-4-7', '已複製雷本酒店地址')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-medium text-ink active:scale-95 transition">
+              📋 複製地址
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Osaka+Lebon+Hotel+Higashishinsaibashi" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-medium active:scale-95 transition">
+              📍 Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-full bg-ink text-white text-xs font-semibold shadow-lg">
+    已複製
+  </div>
+
+  <script>
+    const itineraryData = [
+      {
+        dayId: 'day1',
+        shortLabel: '12/11 (五)',
+        dayTitle: 'Day 1｜12月11日（五）',
+        theme: '抵步・臨空城掃貨・心齋橋安頓',
+        summary: '13:15 落機後先去機場對岸臨空城 Outlet 掃運動裝備，傍晚返心齋橋酒店放低行李戰利品再食晚飯。',
+        items: [
+          {
+            id: 'd1-flight',
+            time: '13:15',
+            shortName: '關西機場 KIX',
+            title: '航班 HX614 抵達關西國際機場（KIX）',
+            status: 'confirmed',
+            statusLabel: '已確認',
+            lat: 34.4320,
+            lng: 135.2304,
+            openingHours: '24 小時營運（入境及提取行李預留約 45–75 分鐘）',
+            location: '關西國際機場（Kansai International Airport）',
+            mapQuery: 'Kansai International Airport',
+            desc: '香港航空 HX614 預計 13:15 抵達，預留約 45–75 分鐘辦理入境及提取行李。',
+            pitfall: '落機未換最暖外套嘅話，記得喺行李箱面層預先放好防風保暖褸，方便陣間去海邊 Outlet 著。'
+          },
+          {
+            id: 'd1-rinku',
+            time: '14:45 – 18:30',
+            shortName: '臨空城 Outlet',
+            title: 'りんくうプレミアム・アウトレット（臨空城 Outlet）',
+            status: 'top',
+            statusLabel: '主力推薦',
+            lat: 34.4074,
+            lng: 135.2941,
+            openingHours: '每日 10:00 – 20:00',
+            location: '大阪府泉佐野市りんくう往来南3-28',
+            mapQuery: 'Rinku Premium Outlets',
+            desc: '落機後先去臨空城 Outlet 掃運動裝備！由機場搭電車一個站約 6 分鐘即達，集中睇運動及戶外品牌。',
+            pitfall: '【大型行李避伏】下晝大型投幣 Locker 好易滿晒，到步先去臨空城站或 Outlet 資訊中心搵人工寄物點放低大喼；16:30 入黑後海風較涼，務必著防風外套。'
+          },
+          {
+            id: 'd1-checkin',
+            time: '19:30',
+            shortName: 'Candeo 酒店入住',
+            title: 'Candeo Hotels Osaka Shinsaibashi 辦理入住',
+            status: 'confirmed',
+            statusLabel: '已確認',
+            lat: 34.6706,
+            lng: 135.5007,
+            openingHours: '前台 24 小時（Check-in 15:00 起）',
+            location: '大阪府大阪市中央区心斎橋筋2-7-12',
+            mapQuery: 'Candeo Hotels Osaka Shinsaibashi',
+            desc: '由臨空城返心齋橋酒店 Check-in，放低行李同 Outlet 戰利品，稍作整頓。',
+            pitfall: '如果買咗多袋運動裝備唔想手挽轉地鐵，由難波或臨空城直接搭的士返酒店會舒服好多。'
+          },
+          {
+            id: 'd1-dinner',
+            time: '20:30 後（晚餐候選）',
+            shortName: '心齋橋晚餐',
+            title: '心齋橋／道頓堀輕鬆晚餐（候選）',
+            status: 'backup',
+            statusLabel: '彈性候選',
+            lat: 34.6687,
+            lng: 135.5013,
+            openingHours: '周邊餐廳多營業至 22:00 – 23:30｜Moriyama 週五 17:00 – 22:30',
+            location: '心齋橋・道頓堀周邊',
+            mapQuery: 'Dotonbori Osaka Restaurants',
+            desc: '留喺心齋橋／道頓堀步行範圍輕鬆食完早啲休息；若當晚精力充沛，亦可搭近鉄奈良線約 25 分鐘去東大阪 Sukiyaki Ichiban Moriyama。',
+            pitfall: '落機第一日移動較多，若覺得攰建議留心齋橋食，將東大阪壽喜燒留返 12/13（日）會更從容。'
+          },
+          {
+            id: 'd1-digital',
+            time: '飯後候選',
+            shortName: 'Digital Art 展',
+            title: 'OSAKA DIGITAL ART MIRACLE WORLD OSAKA（飯後候選）',
+            status: 'backup',
+            statusLabel: '彈性候選',
+            lat: 34.6725,
+            lng: 135.5018,
+            openingHours: '週五、六 09:00 – 01:00（週日至四 09:00 – 23:00）',
+            location: '大阪府大阪市中央区千日前2-8-17 なんばオリエンタルホテル B1F',
+            mapQuery: 'OSAKA DIGITAL ART MIRACLE WORLD OSAKA',
+            desc: '難波千日前酒店地庫全室內數碼光影互動展，星期五營業至凌晨 01:00，晚飯後想暖笠笠散步睇光影可隨時去。',
+            pitfall: '屬於精緻型室內光影消遣空間，當做飯後輕鬆停靠最啱，唔使預留半日時間。'
+          }
+        ]
+      },
+      {
+        dayId: 'day2',
+        shortLabel: '12/12 (六)',
+        dayTitle: 'Day 2｜12月12日（六）',
+        theme: '心齋橋咖啡起步、梅田運動旗艦店 & 法國菜晚餐',
+        summary: '10:00 精品咖啡起步，下晝逛梅田運動旗艦店、聖誕市集或室內商場避冷風，20:30 享受已確認嘅法式浪漫晚餐。',
+        items: [
+          {
+            id: 'd2-hotel-start',
+            time: '10:00 出發',
+            shortName: 'Candeo 酒店出發',
+            title: 'Candeo Hotels Osaka Shinsaibashi 輕鬆起步',
+            status: 'confirmed',
+            statusLabel: '起點',
+            lat: 34.6706,
+            lng: 135.5007,
+            openingHours: '酒店大堂隨時出發',
+            location: '大阪府大阪市中央区心斎橋筋2-7-12',
+            mapQuery: 'Candeo Hotels Osaka Shinsaibashi',
+            desc: '10:00 慢活起步，步行前往南船場／心齋橋精品咖啡店食 Brunch。',
+            pitfall: '心齋橋至南船場一帶路面平坦，無需爬樓梯，對膝蓋非常友善。'
+          },
+          {
+            id: 'd2-katachi',
+            time: '10:15（咖啡／Brunch 候選 A）',
+            shortName: 'KATACHI CAFE',
+            title: 'KATACHI CAFE（咖啡／Brunch 候選 A）',
+            status: 'enroute',
+            statusLabel: '候選 A',
+            lat: 34.6768,
+            lng: 135.5021,
+            openingHours: '每日 10:00 – 22:00',
+            location: '南船場一帶（大阪府大阪市中央区南船場）',
+            mapQuery: 'KATACHI CAFE Minamisenba',
+            desc: '南船場一樓街舖咖啡店，10:00 開門剛好配合起步時間，唔使爬樓梯。',
+            pitfall: '週末近中午心齋橋人流開始增多，10:00 左右入座最鬆動。'
+          },
+          {
+            id: 'd2-2050',
+            time: '10:15（咖啡／Brunch 候選 B）',
+            shortName: '2050 coffee',
+            title: '2050 coffee 心斎橋店（咖啡／Brunch 候選 B）',
+            status: 'enroute',
+            statusLabel: '候選 B',
+            lat: 34.6752,
+            lng: 135.5015,
+            openingHours: '每日 08:00 – 21:00',
+            location: '心齋橋・南船場一帶',
+            mapQuery: '2050 coffee Shinsaibashi',
+            desc: '高質感精品咖啡候選，營業時間長（08:00–21:00），無論朝早嘆咖啡或下晝返心齋橋小休都啱。',
+            pitfall: '主打精品咖啡飲品，若想食豐富鹹食 Brunch 可優先揀 KATACHI CAFE。'
+          },
+          {
+            id: 'd2-alpen',
+            time: '13:00 – 18:00',
+            shortName: 'Alpen OSAKA 梅田',
+            title: 'Alpen OSAKA 運動旗艦店 & GRAND FRONT 大阪',
+            status: 'top',
+            statusLabel: '主力推薦',
+            lat: 34.7019,
+            lng: 135.4959,
+            openingHours: 'Alpen OSAKA 每日 10:00 – 21:00｜GRAND FRONT 11:00 – 21:00',
+            location: '梅田一帶（Links Umeda / Grand Front）',
+            mapQuery: 'Alpen OSAKA Umeda',
+            desc: '逛梅田大型運動用品旗艦店 Alpen OSAKA；行攰咗或想避冷風可轉入 GRAND FRONT 大阪（有冷暖氣與電梯，亦可順路留意 GRAND WISH CHRISTMAS 2026 燈飾）。',
+            pitfall: '因為今晚 20:30 先食晚飯，建議 18:00 左右先返心齋橋酒店放低戰利品、休息換衫或食少少輕食墊肚。'
+          },
+          {
+            id: 'd2-lucua-osaka',
+            time: '梅田順路候選',
+            shortName: 'LUCUA Osaka',
+            title: 'LUCUA Osaka（JR 大阪站直連商場候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.7035,
+            lng: 135.4959,
+            openingHours: '每日 10:30 – 20:30',
+            location: '大阪府大阪市北区梅田3-1-3',
+            mapQuery: 'LUCUA Osaka',
+            desc: '就喺 JR 大阪站上蓋／直連位置，行完 Alpen OSAKA 或 GRAND FRONT 想順路逛服飾、雜貨同室內避寒都好就腳。',
+            pitfall: '商場一般營業至 20:30，若當晚 20:30 要趕返心齋橋食 Bistrot d Anjou，建議 19:00 前就動身返回市中心。'
+          },
+          {
+            id: 'd2-umeda-sky',
+            time: '傍晚候選',
+            shortName: '梅田空中庭園 & 市集',
+            title: '梅田空中庭園 & 梅田藍天大廈聖誕市集 2026（候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.7055,
+            lng: 135.4896,
+            openingHours: '每日 09:30 – 22:30｜聖誕市集 11/13 – 12/25',
+            location: '大阪府大阪市北区大淀中1-1-88 梅田スカイビル',
+            mapQuery: 'Umeda Sky Building Kuchu Teien Observatory',
+            desc: '行完梅田商場後若想順路睇大阪夜景與「THE STARLIGHT TOWN」聖誕市集，可順道逛一逛，之後再返心齋橋準備 20:30 晚餐。',
+            pitfall: '傍晚及週末人流較多，如見排隊時間長可改為睇完燈飾後返心齋橋酒店休息。'
+          },
+          {
+            id: 'd2-dinner',
+            time: '20:30 – 22:30',
+            shortName: "Bistrot d' Anjou",
+            title: "Bistrot d' Anjou（ビストロ ダ アンジュ）浪漫晚餐",
+            status: 'confirmed',
+            statusLabel: '已確認',
+            bookingRef: 'L2PW6XA55K',
+            lat: 34.6713,
+            lng: 135.5012,
+            openingHours: '晚餐 17:30 – 22:30 (L.O. 21:30)｜已預約 20:30（限時 2 小時）',
+            location: '大阪府大阪市中央区心斎橋筋2-6-18 心斎橋早川ビル B1F',
+            mapQuery: 'Bistrot d Anjou Shinsaibashi',
+            desc: '【2 位已確認】預約編號 L2PW6XA55K｜禁煙餐桌席（未指定套餐・當日結帳・無服務費），用餐時間 2 小時。食完步行幾步即返酒店。',
+            pitfall: '【重要條款】無聯絡遲到超過 30 分鐘會自動取消；當日取消（不論有無聯絡）每位收 ¥5,500 取消費。電話：06-6211-6085。'
+          }
+        ]
+      },
+      {
+        dayId: 'day3',
+        shortLabel: '12/13 (日)',
+        dayTitle: 'Day 3｜12月13日（日）',
+        theme: '大阪全日慢遊・天王寺庭園・東大阪壽喜燒',
+        summary: '朝早嘆咖啡，下晝順路行天王寺慶沢園及新世界通天閣，傍晚由天王寺直接向東去河内小阪食壽喜燒放題。',
+        items: [
+          {
+            id: 'd3-coffee',
+            time: '10:00',
+            shortName: 'Mill Pour Coffee',
+            title: 'Mill Pour Coffee（南船場／心齋橋咖啡起步）',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6745,
+            lng: 135.4988,
+            openingHours: '每日 09:00 – 18:00',
+            location: '南船場一帶',
+            mapQuery: 'Mill Pour Coffee Osaka',
+            desc: '延續 10:00 輕鬆起步節奏，飲杯手沖咖啡配輕食，為下晝天王寺散步叉足電。',
+            pitfall: 'Mill Pour Coffee 18:00 關門，啱晒做朝早或晏晝補給站。'
+          },
+          {
+            id: 'd3-keitakuen',
+            time: '14:00 – 15:45',
+            shortName: '天王寺 慶沢園',
+            title: '慶沢園（天王寺公園內日式庭園）',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6497,
+            lng: 135.5116,
+            openingHours: '週二至日 09:30 – 17:00（逢週一休園）',
+            location: '大阪府大阪市天王寺区茶臼山町1-108',
+            mapQuery: 'Keitakuen Garden Tennoji',
+            desc: '12 月初氣象情報顯示關西多數紅葉已褪色，慶沢園仍屬少數「紅葉見頃」尾聲平地庭園，池泉回遊式設計清幽好行。',
+            pitfall: '【時間避伏】17:00 準時關門（且逢星期一休息），務必排喺今日下晝較早時段，唔好傍晚先去。'
+          },
+          {
+            id: 'd3-tsutenkaku',
+            time: '15:45 – 17:30',
+            shortName: '新世界 通天閣',
+            title: '通天閣（新世界順路地標停靠）',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6525,
+            lng: 135.5063,
+            openingHours: '每日 09:00 – 21:45',
+            location: '大阪府大阪市浪速区恵美須東1-18-6',
+            mapQuery: 'Tsutenkaku Osaka',
+            desc: '就在天王寺隔離，行完慶沢園順路行過新世界睇通天閣地標與復古街景，視現場人流決定是否上展望台。',
+            pitfall: '星期日傍晚新世界人流較多，如果展望台排隊人龍太長，只喺樓下影相感受氣氛就走，留力食晚飯。'
+          },
+          {
+            id: 'd3-tenshiba-xmas',
+            time: '黃昏候選',
+            shortName: '天王寺聖誕市集',
+            title: '天王寺公園聖誕市集 2026（天芝 TEN-SHIBA 候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.6502,
+            lng: 135.5130,
+            openingHours: '活動期 11/20 – 12/25（傍晚點燈）',
+            location: '大阪府大阪市天王寺区茶臼山町5-55 天王寺公園エントランスエリア「てんしば」',
+            mapQuery: 'Tenshiba Tennoji Park Osaka',
+            desc: '行完慶沢園或通天閣後順路經過天芝草地，可以睇下聖誕樹與光之隧道氣氛，唔使特登繞路，之後再去東大阪食壽喜燒放題。',
+            pitfall: '12 月中夜晚草地旁氣溫較涼，睇一陣燈飾影相即可，唔好企太耐吹風。'
+          },
+          {
+            id: 'd3-namba-yasaka',
+            time: '順路候選',
+            shortName: '難波八阪神社',
+            title: '難波八阪神社（獅子殿候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.6611,
+            lng: 135.4967,
+            openingHours: '每日 06:30 – 17:00',
+            location: '大阪府大阪市浪速区元町2-9-19',
+            mapQuery: 'Namba Yasaka Shrine',
+            desc: '由難波／心齋橋一帶過去唔遠，巨型獅子殿外型搶眼且地面平緩，若當日日間時間充裕可列入順路候選。',
+            pitfall: '17:00 結束參拜，且屬小巧型神社，適合短暫停留影相，唔使預留太長時間。'
+          },
+          {
+            id: 'd3-sukiyaki',
+            time: '19:30 – 21:30',
+            shortName: '東大阪 Moriyama',
+            title: 'Sukiyaki Ichiban Moriyama（東大阪壽喜燒放題）',
+            status: 'confirmed',
+            statusLabel: '已確認',
+            bookingRef: 'R9GLDD',
+            lat: 34.6636,
+            lng: 135.5818,
+            openingHours: '週日 11:00 – 14:00、17:00 – 22:30（已預約 19:30／7:30 PM・2 位）',
+            location: '大阪府東大阪市下小阪1-6-4 永井ビル 1F（近鉄奈良線 河内小阪站）',
+            mapQuery: 'Sukiyaki Ichiban Moriyama Higashiosaka',
+            desc: '【2 位已確認】預約編號 R9GLDD｜12/13（日）19:30 入座（高性價比壽喜燒／涮涮鍋放題，近鉄奈良線河内小阪站步行約 2 分鐘）。由天王寺一帶過去搭電車約 29–32 分鐘、搭的士約 19–22 分鐘。',
+            pitfall: '【時間與回程提醒】已確認 19:30（7:30 PM）訂位，建議 18:45 左右由天王寺／新世界出發前往河内小阪；食完較飽，回程搭電車或直接搭的士返心齋橋酒店最舒服。'
+          },
+          {
+            id: 'd3-teamlab',
+            time: '可去可唔去',
+            shortName: 'teamLab 長居植物園',
+            title: 'teamLab Botanical Garden Osaka（長居植物園夜間光影）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.6119,
+            lng: 135.5186,
+            openingHours: '每日 18:00 – 21:30（最後入場約 20:30，視季節調整）',
+            location: '大阪府大阪市東住吉区長居公園1-23',
+            mapQuery: 'teamLab Botanical Garden Osaka Nagai',
+            desc: '屬「可去可唔去」夜遊備選，12 月中夜晚戶外氣溫較低，視乎當晚體力與天氣再決定。',
+            pitfall: '【防寒提醒】12 月夜間戶外植物園氣溫低且多風，如決定前往必須著足保暖衣物及防滑鞋。'
+          }
+        ]
+      },
+      {
+        dayId: 'day4',
+        shortLabel: '12/14 (一)',
+        dayTitle: 'Day 4｜12月14日（一）',
+        theme: '京都平日慢遊・一保堂飲茶買茶・返大阪食麵',
+        summary: '揀平日（星期一）去京都避開週末人潮，10:00 左右出發，專注一保堂飲茶買茶及平緩街區散步，唔追已褪色紅葉。',
+        items: [
+          {
+            id: 'd4-kyoto-move',
+            time: '10:00 左右',
+            shortName: '大阪 → 京都',
+            title: '由心齋橋出發前往京都市區（避開週末人潮）',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6706,
+            lng: 135.5007,
+            openingHours: '電車／私鐵全日班次密集',
+            location: '大阪心齋橋 → 京都市中心',
+            mapQuery: 'Kyoto Station',
+            desc: '12 月 14 日為星期一，京都旅遊人流比週末明顯緩和，10:00 左右出發唔使逼早班車。',
+            pitfall: '避開嵐山、清水寺等斜坡多或 12 月中紅葉已褪色嘅名所，揀平緩好行路線最慳腳力。'
+          },
+          {
+            id: 'd4-ippodo',
+            time: '13:30',
+            shortName: '一保堂茶舖 本店',
+            title: '一保堂茶舖 京都本店（飲茶＋買茶）',
+            status: 'top',
+            statusLabel: '主力推薦',
+            lat: 35.0135,
+            lng: 135.7681,
+            openingHours: '喫茶室「嘉木」10:00 – 17:00（L.O. 16:30）｜商店 09:00 – 18:00',
+            location: '京都府京都市中京区寺町通二条上ル常盤木町52',
+            mapQuery: 'Ippodo Tea Kyoto Main Store',
+            desc: '今日京都核心重頭戲！喺百年茶舖嘉木茶室慢慢品嚐抹茶、玉露或煎茶，並選購心水茶葉做手信，周邊寺町通一帶亦平緩好逛。',
+            pitfall: '茶室堂食如遇繁忙時段可先登記候位，期間喺本店選購茶葉或行隔離平路小店（實際營業時間以官網當日公告為準）。'
+          },
+          {
+            id: 'd4-kyoto-starbucks',
+            time: '河畔候選',
+            shortName: 'Starbucks 三條大橋',
+            title: '星巴克典藏咖啡 京都三條大橋店（鴨川河畔候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 35.0089,
+            lng: 135.7712,
+            openingHours: '每日 08:00 – 23:00',
+            location: '京都市中京区中島町113 近江屋ビル 1F',
+            mapQuery: 'Starbucks Coffee Kyoto Sanjo Ohashi',
+            desc: '由寺町通／一保堂一帶行過去算就腳，可以望住鴨川同三條大橋坐低休息，營業時間去到夜晚 23:00。',
+            pitfall: '靠河景座位較受歡迎，想望住河景坐可以留少少時間等位或改坐室內。'
+          },
+          {
+            id: 'd4-teamlab-kyoto',
+            time: '室內候選',
+            shortName: 'teamLab 京都',
+            title: 'teamLab Biovortex Kyoto（室內光影候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.9822,
+            lng: 135.7611,
+            openingHours: '每日 09:00 – 21:00',
+            location: '京都市南区東九条東岩本町21-5',
+            mapQuery: 'teamLab Biovortex Kyoto',
+            desc: '全室內數碼光影展覽，位置靠近京都站南側，如果京都行程中想加一個唔怕凍、唔睇紅葉嘅室內亮點，可以列入候選。',
+            pitfall: '建議提前網上確認入場時段及最後入場時間，並預留充足回程搭車返大阪嘅時間。'
+          },
+          {
+            id: 'd4-ninja-museum',
+            time: '市區室內候選',
+            shortName: '武士忍者博物館',
+            title: '武士忍者博物館 Samurai Ninja Museum Kyoto（候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 35.0085,
+            lng: 135.7695,
+            openingHours: '每日 09:30 – 19:30（建議先留意當日導覽／體驗場次）',
+            location: '京都市中京区東側町292',
+            mapQuery: 'Samurai Ninja Museum Kyoto',
+            desc: '位處京都市中心（靠近河原町／三條一帶），屬室內互動體驗館，唔使搭長途巴士或行山，適合想輕鬆玩一陣又唔打算留到好夜嘅節奏。',
+            pitfall: '部分導覽或體驗時段名額有限，去之前先睇清楚入場時間，唔使逗留太耐就方便靈活回程返大阪。'
+          },
+          {
+            id: 'd4-fushimi-inari',
+            time: '回程順路候選',
+            shortName: '伏見稻荷大社',
+            title: '伏見稻荷大社（千本鳥居順路候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.9671,
+            lng: 135.7727,
+            openingHours: '24 小時開放（參拜及攤檔視時段而定）',
+            location: '京都市伏見区深草藪之内町68',
+            mapQuery: 'Fushimi Inari Taisha Kyoto',
+            desc: '位於京都市南部往返大阪沿線附近，如果唔去 teamLab 又想順路睇經典地標，可只行前段平緩參道與千本鳥居入口影相，唔使硬行上山頂。',
+            pitfall: '後段登山步道級數多，12 月中只需喺前段平緩區散步影相即可，留力返大阪食晚飯。'
+          },
+          {
+            id: 'd4-dinner',
+            time: '19:30',
+            shortName: '沾麵 雀 本店',
+            title: '返回大阪・心齋橋晚餐（沾麵 雀 本店）',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6718,
+            lng: 135.5032,
+            openingHours: '週一至五 11:30 – 16:30、18:00 – 22:00｜週六至日 11:30 – 22:00',
+            location: '大阪府大阪市中央区西心斎橋2-11-11',
+            mapQuery: '沾麵 雀 本店 西心斎橋',
+            desc: '返到大阪後喺西心齋橋（2-11-11）輕鬆食碗熱辣辣沾麵（沾麵 雀 本店），唔使再跨區奔波。',
+            pitfall: '【營業時間避伏】平日下晝 16:30 – 18:00 為休息時段，19:30 過去剛剛好；店內使用食券機及現金為主，記得帶備日圓紙幣。'
+          }
+        ]
+      },
+      {
+        dayId: 'day5',
+        shortLabel: '12/15 (二)',
+        dayTitle: 'Day 5｜12月15日（二）',
+        theme: '北浜河畔 Brunch・老公生日 5 人松阪牛晚餐',
+        summary: '10:00 喺北浜河畔嘆精品咖啡配水岸散步，下晝預留時間同表姐一家會合，17:00 齊齊食松阪牛燒肉慶祝生日！',
+        items: [
+          {
+            id: 'd5-kitahama',
+            time: '10:00 – 11:30',
+            shortName: 'Brooklyn Roasting 北浜',
+            title: 'Brooklyn Roasting Company Kitahama',
+            status: 'top',
+            statusLabel: '主力推薦',
+            lat: 34.6915,
+            lng: 135.5065,
+            openingHours: '週一至五 08:00 – 20:00（週六、日及假期 08:00 – 19:00）',
+            location: '大阪府大阪市中央区北浜2-1-16',
+            mapQuery: 'Brooklyn Roasting Company Kitahama',
+            desc: '朝早 10:00 喺北浜河畔飲高質手沖咖啡食 Brunch，河畔露台與室內空間開揚寫意。',
+            pitfall: '河邊清晨至上午微風較涼，著暖少少坐室內或陽光位最舒服。'
+          },
+          {
+            id: 'd5-nakanoshima',
+            time: '11:30 – 13:00',
+            shortName: '中之島公園',
+            title: '中之島公園（Nakanoshima Park）水岸散步 & 光之文藝復興',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6928,
+            lng: 135.5082,
+            openingHours: '全日開放｜OSAKA 光之文藝復興 12/11 起中央公會堂光雕投影（約 21:20 尾場）',
+            location: '大阪府大阪市北区中之島1-1',
+            mapQuery: 'Nakanoshima Park Osaka',
+            desc: '緊鄰北浜，河道沙洲平路散步，欣賞水岸景色與歷史建築線條；亦可順路感受 2026 大阪光之饗宴冬季點燈氣氛。',
+            pitfall: '河岸風勢較市區內街稍大，注意防風保暖；中央公會堂光雕投影定時上映，留意尾場時間。'
+          },
+          {
+            id: 'd5-afternoon',
+            time: '14:00 – 16:30',
+            shortName: '表姐一家會合',
+            title: '輕鬆逛街／回酒店休息・與表姐一家會合',
+            status: 'enroute',
+            statusLabel: '順路',
+            lat: 34.6736,
+            lng: 135.5076,
+            openingHours: '視會合地點及商場營業時間而定',
+            location: '心齋橋／東心齋橋一帶（表姐住大阪雷本酒店）',
+            mapQuery: 'Osaka Lebon Hotel Higashishinsaibashi',
+            desc: '因為今晚提早至 17:00 開始生日晚餐，下晝預留充裕時間休息同同老公表姐一家會合，16:30 左右就可以準備出發去法善寺／難波一帶。',
+            pitfall: '表姐一家住 Osaka Lebon Hotel（東心齋橋1-4-7），17:00 晚餐前提早確認集合時間，避免傍晚人流令集合遲到。'
+          },
+          {
+            id: 'd5-yakiniku-m',
+            time: '17:00',
+            shortName: 'Yakiniku M 法善寺別館',
+            title: 'Matsusakagyu Yakiniku M Hanare Branch（5 位生日晚餐）',
+            status: 'confirmed',
+            statusLabel: '已確認',
+            lat: 34.6675,
+            lng: 135.5035,
+            openingHours: '每日 17:00 – 23:00（已預約 12/15 17:00 JST・5 位）',
+            location: '〒542-0076 大阪府大阪市中央区難波1-5-24 だるまビル 2F',
+            mapQuery: 'Matsusakagyu Yakiniku M Hanare Branch Namba 1-5-24',
+            desc: '【5 位已確認】為老公慶祝生日嘅重頭松阪牛燒肉晚餐（だるまビル 2F）！17:00 開餐時間早，食完仲有成晚時間可以慢慢散步或返酒店休息。',
+            pitfall: '【到店與取消提醒】遲到請務必提前聯絡（逾 15 分鐘無聯絡可能影響預約），如需取消請提前操作；5 人同行建議提早 10–15 分鐘到場，法善寺／難波一帶石板路較窄，行路留意腳下。'
+          }
+        ]
+      },
+      {
+        dayId: 'day6',
+        shortLabel: '12/16 (三)',
+        dayTitle: 'Day 6｜12月16日（三）',
+        theme: '心齋橋最後咖啡・退房・乘 HX613 返港',
+        summary: '10:00 退房＋心齋橋最後咖啡補給，若 Day 1 未去臨空城 Outlet 可視時間作回程備選，傍晚前往關西機場搭 20:05 航班。',
+        items: [
+          {
+            id: 'd6-checkout',
+            time: '10:00',
+            shortName: '退房＆最後咖啡',
+            title: '10:00 退房＋心齋橋最後咖啡補給',
+            status: 'top',
+            statusLabel: '主力推薦',
+            lat: 34.6706,
+            lng: 135.5007,
+            openingHours: 'LiLo Coffee KISSA 10:00 – 18:00｜LiLo Coffee Roasters 11:00 – 23:00',
+            location: 'Candeo 酒店 → 心齋橋咖啡店（LiLo Coffee KISSA / Roasters）',
+            mapQuery: 'LiLo Coffee Roasters Shinsaibashi',
+            desc: '10:00 退房並寄放行李，喺心齋橋嘆最後一杯咖啡；留意 LiLo Coffee KISSA 10:00 開門、LiLo Coffee Roasters 11:00 開門。',
+            pitfall: '【開門時間避伏】想 10:00 左右就飲到咖啡揀 LiLo Coffee KISSA；LiLo Coffee Roasters 11:00 先開門，唔好摸門釘。'
+          },
+          {
+            id: 'd6-rinku-backup',
+            time: '回程候選',
+            shortName: '臨空城 Outlet 候選',
+            title: 'りんくうプレミアム・アウトレット（回程候選）',
+            status: 'backup',
+            statusLabel: '候選',
+            lat: 34.4074,
+            lng: 135.2941,
+            openingHours: '每日 10:00 – 20:00',
+            location: '大阪府泉佐野市りんくう往来南3-28',
+            mapQuery: 'Rinku Premium Outlets',
+            desc: '如果 Day 1 落機未去夠或想執漏，可於上機前順路去臨空城 Outlet，但必須嚴格計準去機場嘅時間。',
+            pitfall: '今晚 20:05 起飛，若中間去 Outlet 必須預留充足提取行李及往返關西機場嘅緩衝時間，切勿趕急。'
+          },
+          {
+            id: 'd6-flight-back',
+            time: '約 17:00 出發 → 20:05 起飛',
+            shortName: '關西機場 HX613',
+            title: '前往關西機場・搭乘航班 HX613 返港',
+            status: 'confirmed',
+            statusLabel: '已確認',
+            lat: 34.4320,
+            lng: 135.2304,
+            openingHours: '航班 HX613 預計 20:05 起飛（建議提前約 2.5–3 小時抵達機場）',
+            location: '關西國際機場（KIX）',
+            mapQuery: 'Kansai International Airport',
+            desc: '返酒店拎返寄存行李後前往關西機場，辦理退稅、寄艙及登機，乘 HX613 20:05 返抵香港。',
+            pitfall: '回程當日傍晚市區至機場交通繁忙，建議預留充裕時間，避免臨急趕飛機。'
+          }
+        ]
+      }
+    ];
+
+    const dayZoneAnnotations = [
+      {
+        dayIndex: 0,
+        code: 'D1',
+        zoneName: '關西機場・臨空城 → 心齋橋',
+        districts: '泉佐野臨空城・中央區心齋橋',
+        colorClass: 'bg-terracotta text-white ring-2 ring-white',
+        lat: 34.4320,
+        lng: 135.2304,
+        note: '13:15 抵步 → 臨空城 Outlet 掃貨 → 返心齋橋放低行李'
+      },
+      {
+        dayIndex: 1,
+        code: 'D2',
+        zoneName: '南船場・梅田 → 心齋橋',
+        districts: '南船場・北區梅田・心齋橋',
+        colorClass: 'bg-warmGold text-white ring-2 ring-white',
+        lat: 34.7019,
+        lng: 135.4959,
+        note: '10:00 咖啡起步 → 梅田運動旗艦店／聖誕市集 → 20:30 法國菜'
+      },
+      {
+        dayIndex: 2,
+        code: 'D3',
+        zoneName: '天王寺・新世界 → 東大阪',
+        districts: '天王寺・浪速新世界・東大阪河内小阪',
+        colorClass: 'bg-sage text-white ring-2 ring-white',
+        lat: 34.6510,
+        lng: 135.5120,
+        note: '慶沢園＆通天閣 → 直接去東大阪食壽喜燒放題（19:30 已確認）'
+      },
+      {
+        dayIndex: 3,
+        code: 'D4',
+        zoneName: '京都市中心 → 返心齋橋',
+        districts: '京都中京區・寺町通／三條 → 心齋橋',
+        colorClass: 'bg-terracotta text-white ring-2 ring-white',
+        lat: 35.0135,
+        lng: 135.7681,
+        note: '平日慢遊京都・一保堂飲茶買茶 → 返心齋橋食晚飯'
+      },
+      {
+        dayIndex: 4,
+        code: 'D5',
+        zoneName: '北浜・中之島 → 心齋橋／難波',
+        districts: '北浜河畔・中之島・心齋橋／法善寺',
+        colorClass: 'bg-sage text-white ring-2 ring-white',
+        lat: 34.6922,
+        lng: 135.5072,
+        note: '北浜 Brunch＆中之島散步 → 與表姐一家會合 → 17:00 生日燒肉'
+      },
+      {
+        dayIndex: 5,
+        code: 'D6',
+        zoneName: '心齋橋 → 關西機場 KIX',
+        districts: '心齋橋・（視情況臨空城）→ 關西機場',
+        colorClass: 'bg-terracotta text-white ring-2 ring-white',
+        lat: 34.4074,
+        lng: 135.2941,
+        note: '10:00 退房＋最後咖啡 → 傍晚往關西機場搭 20:05 航班返港'
+      }
+    ];
+
+    const STORAGE_CHECKED_KEY = 'osaka_kyoto_2026_checked_v1';
+    const STORAGE_MEMO_KEY = 'osaka_kyoto_2026_memo_v1';
+
+    let currentDayIndex = 0;
+    let isOverviewActive = false;
+    let selectedPinId = null;
+    let selectedOverviewDayIndex = 0;
+    let mapCollapsed = false;
+    let checkedSet = new Set();
+
+    function loadSavedState() {
+      try {
+        const rawChecked = localStorage.getItem(STORAGE_CHECKED_KEY);
+        if (rawChecked) {
+          const parsed = JSON.parse(rawChecked);
+          if (Array.isArray(parsed)) {
+            checkedSet = new Set(parsed);
+          }
+        }
+      } catch (err) {
+        checkedSet = new Set();
+      }
+
+      const memoEl = document.getElementById('personal-memo');
+      if (memoEl) {
+        try {
+          const savedMemo = localStorage.getItem(STORAGE_MEMO_KEY);
+          if (typeof savedMemo === 'string') {
+            memoEl.value = savedMemo;
+          }
+        } catch (err) {}
+      }
+    }
+
+    function saveCheckedState() {
+      try {
+        localStorage.setItem(STORAGE_CHECKED_KEY, JSON.stringify(Array.from(checkedSet)));
+      } catch (err) {}
+    }
+
+    function saveMemoState() {
+      const memoEl = document.getElementById('personal-memo');
+      if (!memoEl) return;
+      try {
+        localStorage.setItem(STORAGE_MEMO_KEY, memoEl.value);
+      } catch (err) {}
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = message || '已完成';
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function copyText(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(successMsg || '已複製'))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg || '已複製');
+      } catch (err) {
+        showToast('未能自動複製，請手動選取');
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    function isCandidateItem(item) {
+      if (!item) return false;
+      const textToCheck = `${item.title || ''} ${item.time || ''} ${item.statusLabel || ''}`;
+      return /候選/.test(textToCheck);
+    }
+
+    function computeItemPinBadges(items) {
+      const badges = {};
+      let mainCounter = 0;
+      let candidateGroupCounter = 0;
+      let prevWasCandidate = false;
+
+      (items || []).forEach((item) => {
+        if (isCandidateItem(item)) {
+          if (!prevWasCandidate) {
+            candidateGroupCounter = 0;
+          }
+          const baseNum = Math.max(1, mainCounter);
+          const letter = String.fromCharCode(65 + candidateGroupCounter);
+          badges[item.id] = `${baseNum}${letter}`;
+          candidateGroupCounter += 1;
+          prevWasCandidate = true;
+        } else {
+          mainCounter += 1;
+          badges[item.id] = String(mainCounter);
+          candidateGroupCounter = 0;
+          prevWasCandidate = false;
+        }
+      });
+
+      return badges;
+    }
+
+    function getStatusStyle(status) {
+      switch (status) {
+        case 'confirmed':
+          return { badge: 'bg-terracotta text-white', pin: 'bg-terracotta text-white ring-2 ring-white' };
+        case 'top':
+          return { badge: 'bg-warmGold text-white', pin: 'bg-warmGold text-white ring-2 ring-white' };
+        case 'enroute':
+          return { badge: 'bg-sage text-white', pin: 'bg-sage text-white ring-2 ring-white' };
+        default:
+          return { badge: 'bg-slateTagLight text-slateTag', pin: 'bg-slateTag text-white ring-2 ring-white' };
+      }
+    }
+
+    function updateProgressText() {
+      const el = document.getElementById('progress-text');
+      if (!el) return;
+      let total = 0;
+      let done = 0;
+      itineraryData.forEach((day) => {
+        day.items.forEach((item) => {
+          total += 1;
+          if (checkedSet.has(item.id)) done += 1;
+        });
+      });
+      el.textContent = `已完成 ${done} / ${total} 個行程節點`;
+    }
+
+    function toggleItemChecked(itemId) {
+      if (checkedSet.has(itemId)) {
+        checkedSet.delete(itemId);
+      } else {
+        checkedSet.add(itemId);
+      }
+      saveCheckedState();
+      updateProgressText();
+      renderDayContent();
+    }
+
+    function togglePitfall(pitfallId, btnEl) {
+      const box = document.getElementById(pitfallId);
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (btnEl) {
+        btnEl.setAttribute('aria-expanded', String(isHidden));
+      }
+    }
+
+    function buildMultiStopMapUrl(items) {
+      const valid = (items || []).filter((it) => it.mapQuery || (it.lat && it.lng));
+      if (!valid.length) return 'https://www.google.com/maps';
+      const waypoints = valid.map((it) => encodeURIComponent(it.mapQuery || `${it.lat},${it.lng}`));
+      return `https://www.google.com/maps/dir/?api=1&origin=${waypoints[0]}&destination=${waypoints[waypoints.length - 1]}&waypoints=${waypoints.slice(1, -1).join('|')}&travelmode=transit`;
+    }
+
+    function toggleMapCollapse() {
+      mapCollapsed = !mapCollapsed;
+      const wrapper = document.getElementById('map-wrapper');
+      const btn = document.getElementById('toggle-map-btn');
+      if (wrapper) {
+        wrapper.classList.toggle('hidden', mapCollapsed);
+      }
+      if (btn) {
+        btn.textContent = mapCollapsed ? '展開地圖' : '收合地圖';
+      }
+      if (!mapCollapsed) {
+        renderDailyMap(itineraryData[currentDayIndex], computeItemPinBadges(itineraryData[currentDayIndex].items));
+      }
+    }
+
+    function fitMapToCurrentDay() {
+      selectedPinId = null;
+      const day = itineraryData[currentDayIndex];
+      renderDailyMap(day, computeItemPinBadges(day.items));
+    }
+
+    function focusPin(itemId, scrollToCard = false) {
+      selectedPinId = itemId;
+      const day = itineraryData[currentDayIndex];
+      renderDailyMap(day, computeItemPinBadges(day.items));
+      if (scrollToCard) {
+        const card = document.getElementById(`card-${itemId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-2', 'ring-terracotta/50');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-terracotta/50'), 1400);
+        }
+      }
+    }
+
+    function renderDailyMap(day, badgeMap) {
+      const titleEl = document.getElementById('map-card-title');
+      const subEl = document.getElementById('map-card-subtitle');
+      const linkEl = document.getElementById('google-multistop-link');
+      const pinsLayer = document.getElementById('map-pins-layer');
+      const svgEl = document.getElementById('map-route-svg');
+      const pillsEl = document.getElementById('map-pin-pills');
+      const popupEl = document.getElementById('map-selected-popup');
+
+      if (!day || !pinsLayer || !svgEl || !pillsEl) return;
+
+      if (titleEl) titleEl.textContent = `${day.shortLabel} 地點總覽地圖（${day.items.length} 個節點）`;
+      if (subEl) subEl.textContent = '候選顯示 2A / 2B 等；點擊 Pin 或下方標籤查看詳情';
+      if (linkEl) linkEl.href = buildMultiStopMapUrl(day.items);
+
+      const coordsItems = day.items.filter((it) => typeof it.lat === 'number' && typeof it.lng === 'number');
+      if (!coordsItems.length) {
+        pinsLayer.innerHTML = '';
+        svgEl.innerHTML = '';
+        pillsEl.innerHTML = '';
+        if (popupEl) popupEl.classList.add('hidden');
+        return;
+      }
+
+      const lats = coordsItems.map((it) => it.lat);
+      const lngs = coordsItems.map((it) => it.lng);
+      let minLat = Math.min(...lats);
+      let maxLat = Math.max(...lats);
+      let minLng = Math.min(...lngs);
+      let maxLng = Math.max(...lngs);
+
+      const latSpan = Math.max(maxLat - minLat, 0.018);
+      const lngSpan = Math.max(maxLng - minLng, 0.022);
+      const midLat = (minLat + maxLat) / 2;
+      const midLng = (minLng + maxLng) / 2;
+      minLat = midLat - latSpan * 0.62;
+      maxLat = midLat + latSpan * 0.62;
+      minLng = midLng - lngSpan * 0.62;
+      maxLng = midLng + lngSpan * 0.62;
+
+      const projected = coordsItems.map((it) => {
+        const xPct = 14 + ((it.lng - minLng) / (maxLng - minLng)) * 72;
+        const yPct = 82 - ((it.lat - minLat) / (maxLat - minLat)) * 64;
+        return { item: it, xPct, yPct };
+      });
+
+      svgEl.innerHTML = `
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+          <polyline
+            fill="none"
+            stroke="#B84A39"
+            stroke-width="0.65"
+            stroke-dasharray="1.8,1.5"
+            stroke-opacity="0.65"
+            points="${projected.map((p) => `${p.xPct},${p.yPct}`).join(' ')}"
+          />
+        </svg>
+      `;
+
+      pinsLayer.innerHTML = projected
+        .map(({ item, xPct, yPct }) => {
+          const badge = badgeMap[item.id] || '•';
+          const isSelected = selectedPinId === item.id;
+          const st = getStatusStyle(item.status);
+          return `
+            <button
+              type="button"
+              onclick="focusPin('${item.id}', false)"
+              style="left: ${xPct}%; top: ${yPct}%;"
+              class="map-pin-btn absolute flex flex-col items-center cursor-pointer ${isSelected ? 'active' : ''}"
+              title="${item.shortName || item.title}"
+            >
+              <span class="${st.pin} ${badge.length > 1 ? 'px-2 h-7 rounded-full text-[11px]' : 'w-7 h-7 rounded-full text-xs'} font-bold shadow-md flex items-center justify-center">
+                ${badge}
+              </span>
+              <span class="mt-1 px-1.5 py-0.5 rounded bg-white/95 text-ink text-[10px] font-semibold shadow-xs border border-stone-200/80 whitespace-nowrap max-w-[110px] truncate">
+                ${item.shortName || item.title}
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      pillsEl.innerHTML = day.items
+        .map((item) => {
+          const badge = badgeMap[item.id] || '•';
+          const isSelected = selectedPinId === item.id;
+          return `
+            <button
+              type="button"
+              onclick="focusPin('${item.id}', true)"
+              class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                isSelected
+                  ? 'bg-ink text-white border-ink shadow-xs'
+                  : 'bg-white text-ink border-stone-200/90 hover:bg-stone-100'
+              }"
+            >
+              <span class="font-bold text-[11px] ${isSelected ? 'text-warmGoldLight' : 'text-terracotta'}">${badge}</span>
+              <span>${item.shortName || item.title}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      if (popupEl) {
+        const activeEntry = projected.find((p) => p.item.id === selectedPinId) || projected[0];
+        if (activeEntry) {
+          const { item } = activeEntry;
+          const badge = badgeMap[item.id] || '•';
+          const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery || item.location || item.title)}`;
+          popupEl.classList.remove('hidden');
+          popupEl.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md bg-terracotta text-white text-[10px] font-bold">${badge}</span>
+                  <span class="text-[11px] font-semibold text-mutedInk truncate">${item.time}</span>
+                </div>
+                <p class="text-xs font-bold text-ink truncate mt-0.5">${item.title}</p>
+                <p class="text-[11px] text-mutedInk truncate">${item.openingHours}</p>
+              </div>
+              <a
+                href="${mapsUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 px-2 py-1 rounded-lg bg-stoneBg hover:bg-stone-200 text-ink text-[11px] font-semibold"
+              >
+                地圖 ↗
+              </a>
+            </div>
+          `;
+        } else {
+          popupEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectOverview() {
+      isOverviewActive = true;
+      renderTabs();
+      renderOverviewContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(index) {
+      if (index < 0 || index >= itineraryData.length) return;
+      isOverviewActive = false;
+      currentDayIndex = index;
+      const firstItem = itineraryData[index].items[0];
+      selectedPinId = firstItem ? firstItem.id : null;
+      renderTabs();
+      renderDayContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById('day-tabs');
+      if (!nav) return;
+
+      const overviewBtn = `
+        <button
+          type="button"
+          onclick="selectOverview()"
+          class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+            isOverviewActive
+              ? 'bg-terracotta text-white shadow-xs'
+              : 'bg-terracottaLight/80 text-terracotta hover:bg-terracottaLight'
+          }"
+        >
+          <span>🧭</span>
+          <span>總覽</span>
+        </button>
+      `;
+
+      const dayBtns = itineraryData
+        .map((day, idx) => {
+          const active = !isOverviewActive && idx === currentDayIndex;
+          return `
+            <button
+              type="button"
+              onclick="selectDay(${idx})"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                active
+                  ? 'bg-ink text-white shadow-xs'
+                  : 'bg-stoneBg text-mutedInk hover:text-ink hover:bg-stone-200/70'
+              }"
+            >
+              ${day.shortLabel}
+            </button>
+          `;
+        })
+        .join('');
+
+      nav.innerHTML = overviewBtn + dayBtns;
+    }
+
+    function renderOverviewContent() {
+      const overviewSection = document.getElementById('overview-section');
+      const dayBanner = document.getElementById('day-banner');
+      const mapCard = document.getElementById('day-map-card');
+      const itineraryList = document.getElementById('itinerary-list');
+
+      if (overviewSection) overviewSection.classList.remove('hidden');
+      if (dayBanner) dayBanner.classList.add('hidden');
+      if (mapCard) mapCard.classList.add('hidden');
+      if (itineraryList) itineraryList.classList.add('hidden');
+
+      const mapLayer = document.getElementById('overview-map-layer');
+      const svgEl = document.getElementById('overview-map-svg');
+      const cardsEl = document.getElementById('overview-day-cards');
+
+      if (mapLayer && svgEl) {
+        const lats = dayZoneAnnotations.map((z) => z.lat);
+        const lngs = dayZoneAnnotations.map((z) => z.lng);
+        const minLat = Math.min(...lats) - 0.05;
+        const maxLat = Math.max(...lats) + 0.05;
+        const minLng = Math.min(...lngs) - 0.05;
+        const maxLng = Math.max(...lngs) + 0.06;
+
+        const offsets = [
+          { dx: -4, dy: 6 },
+          { dx: -2, dy: -6 },
+          { dx: 7, dy: 5 },
+          { dx: 0, dy: 0 },
+          { dx: 5, dy: -4 },
+          { dx: 6, dy: 7 }
+        ];
+
+        const projected = dayZoneAnnotations.map((zone, i) => {
+          const baseX = 16 + ((zone.lng - minLng) / (maxLng - minLng)) * 66;
+          const baseY = 82 - ((zone.lat - minLat) / (maxLat - minLat)) * 66;
+          const off = offsets[i] || { dx: 0, dy: 0 };
+          return {
+            zone,
+            xPct: Math.min(86, Math.max(14, baseX + off.dx)),
+            yPct: Math.min(84, Math.max(16, baseY + off.dy))
+          };
+        });
+
+        svgEl.innerHTML = `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+            <polyline
+              fill="none"
+              stroke="#B84A39"
+              stroke-width="0.7"
+              stroke-dasharray="1.8,1.5"
+              stroke-opacity="0.7"
+              points="${projected.map((p) => `${p.xPct},${p.yPct}`).join(' ')}"
+            />
+          </svg>
+        `;
+
+        mapLayer.innerHTML = projected
+          .map(({ zone, xPct, yPct }) => {
+            const isSelected = selectedOverviewDayIndex === zone.dayIndex;
+            return `
+              <button
+                type="button"
+                onclick="selectedOverviewDayIndex = ${zone.dayIndex}; renderOverviewContent();"
+                style="left: ${xPct}%; top: ${yPct}%;"
+                class="map-pin-btn absolute flex flex-col items-center cursor-pointer ${isSelected ? 'active' : ''}"
+                title="${zone.zoneName}"
+              >
+                <span class="${zone.colorClass} px-2 h-7 rounded-full text-[11px] font-bold shadow-md flex items-center justify-center">
+                  ${zone.code}
+                </span>
+                <span class="mt-1 px-2 py-0.5 rounded-md bg-white/95 text-ink text-[10px] font-semibold shadow-xs border border-stone-200/90 whitespace-nowrap max-w-[138px] truncate">
+                  ${zone.zoneName}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      if (cardsEl) {
+        cardsEl.innerHTML = itineraryData
+          .map((day, idx) => {
+            const anno = dayZoneAnnotations[idx] || {};
+            const isHighlighted = selectedOverviewDayIndex === idx;
+            return `
+              <article
+                class="bg-white rounded-2xl p-4 border transition card-shadow ${
+                  isHighlighted ? 'border-terracotta ring-2 ring-terracotta/20' : 'border-stone-200/80'
+                }"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full bg-ink text-white text-[11px] font-bold">${anno.code || `D${idx + 1}`}</span>
+                      <h3 class="text-sm font-bold text-ink">${day.dayTitle}</h3>
+                    </div>
+                    <p class="text-xs font-semibold text-terracotta mt-1">${anno.zoneName || day.theme}</p>
+                    <p class="text-[11px] text-sage font-medium mt-0.5">📍 主要區域：${anno.districts || ''}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="selectDay(${idx})"
+                    class="shrink-0 px-3 py-1.5 rounded-xl bg-stoneBg hover:bg-stone-200/80 text-ink text-xs font-semibold transition active:scale-95"
+                  >
+                    睇當日 →
+                  </button>
+                </div>
+                <p class="text-xs text-mutedInk mt-2 leading-relaxed">${anno.note || day.summary}</p>
+              </article>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function renderDayContent() {
+      const overviewSection = document.getElementById('overview-section');
+      const dayBanner = document.getElementById('day-banner');
+      const mapCard = document.getElementById('day-map-card');
+      const itineraryList = document.getElementById('itinerary-list');
+
+      if (overviewSection) overviewSection.classList.add('hidden');
+      if (dayBanner) dayBanner.classList.remove('hidden');
+      if (mapCard) mapCard.classList.remove('hidden');
+      if (itineraryList) itineraryList.classList.remove('hidden');
+
+      const day = itineraryData[currentDayIndex];
+      if (!day) return;
+
+      const bannerEl = document.getElementById('day-banner');
+      const listEl = document.getElementById('itinerary-list');
+      const badgeMap = computeItemPinBadges(day.items);
+      const zoneInfo = dayZoneAnnotations[currentDayIndex];
+
+      if (bannerEl) {
+        bannerEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold text-ink">${day.dayTitle}</h1>
+              <p class="text-xs font-semibold text-terracotta mt-0.5">${day.theme}</p>
+              ${
+                zoneInfo
+                  ? `<p class="text-[11px] text-sage font-medium mt-1">🧭 當日區域：${zoneInfo.zoneName}（${zoneInfo.districts}）</p>`
+                  : ''
+              }
+            </div>
+            <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-stoneBg text-ink border border-stone-200/80">
+              10:00 輕鬆起步
+            </span>
+          </div>
+          <p class="text-xs text-mutedInk mt-2 leading-relaxed">${day.summary}</p>
+        `;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = day.items
+          .map((item) => {
+            const badge = badgeMap[item.id] || '•';
+            const st = getStatusStyle(item.status);
+            const isChecked = checkedSet.has(item.id);
+            const pitfallId = `pitfall-${item.id}`;
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery || item.location || item.title)}`;
+
+            return `
+              <article
+                id="card-${item.id}"
+                class="bg-white rounded-2xl p-4 border border-stone-200/80 card-shadow transition ${
+                  isChecked ? 'opacity-70' : ''
+                }"
+              >
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onclick="toggleItemChecked('${item.id}')"
+                      aria-label="標記完成"
+                      class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold transition ${
+                        isChecked
+                          ? 'bg-sage border-sage text-white'
+                          : 'bg-white border-stone-300 text-transparent hover:border-sage'
+                      }"
+                    >
+                      ✓
+                    </button>
+                    <button
+                      type="button"
+                      onclick="focusPin('${item.id}', false)"
+                      class="${st.pin} ${badge.length > 1 ? 'px-2 h-6 rounded-full text-[11px]' : 'w-6 h-6 rounded-full text-xs'} font-bold flex items-center justify-center cursor-pointer"
+                      title="於地圖定位"
+                    >
+                      ${badge}
+                    </button>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-stoneBg text-ink text-xs font-semibold">
+                      ${item.time}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.badge}">
+                      ${item.statusLabel}
+                    </span>
+                  </div>
+                  ${
+                    item.bookingRef
+                      ? `<button type="button" onclick="copyText('${item.bookingRef}', '已複製預約編號 ${item.bookingRef}')" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-terracottaLight text-terracotta">
+                          #${item.bookingRef}
+                        </button>`
+                      : ''
+                  }
+                </div>
+
+                <h3 class="text-sm font-bold text-ink mt-2.5 ${isChecked ? 'line-through text-mutedInk' : ''}">
+                  ${item.title}
+                </h3>
+                <p class="text-xs text-mutedInk mt-1 leading-relaxed">
+                  ${item.desc}
+                </p>
+
+                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sageLight/80 text-sage font-medium">
+                    <span>🕒</span>
+                    <span>${item.openingHours}</span>
+                  </span>
+                </div>
+
+                <div class="mt-2.5 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 text-xs">
+                  <span class="text-mutedInk truncate">📍 ${item.location}</span>
+                  <a
+                    href="${mapsUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 font-semibold text-terracotta hover:underline"
+                  >
+                    導航 ↗
+                  </a>
+                </div>
+
+                <div class="mt-2.5">
+                  <button
+                    type="button"
+                    aria-expanded="false"
+                    onclick="togglePitfall('${pitfallId}', this)"
+                    class="w-full text-left px-3 py-2 rounded-xl bg-warmGoldLight/70 hover:bg-warmGoldLight text-ink text-xs font-semibold flex items-center justify-between transition"
+                  >
+                    <span>🛡️ 避伏雷達 & 實用細節</span>
+                    <span class="text-mutedInk text-[11px]">點擊展開</span>
+                  </button>
+                  <div id="${pitfallId}" class="hidden mt-1.5 px-3 py-2.5 rounded-xl bg-stoneBg/80 border border-stone-200/70 text-xs text-ink/90 leading-relaxed">
+                    ${item.pitfall}
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      if (!mapCollapsed) {
+        renderDailyMap(day, badgeMap);
+      }
+    }
+
+    // 動態繪製並掛載專屬主畫面 App Icon（支援 iOS Safari 與 Android Chrome）
+    function setupAppIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // 陶土紅暖色漸層底色
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#C85644');
+        grad.addColorStop(1, '#9E3D2E');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 內層米白圓角卡片框
+        ctx.fillStyle = 'rgba(247, 245, 240, 0.14)';
+        ctx.beginPath();
+        ctx.roundRect(44, 44, size - 88, size - 88, 96);
+        ctx.fill();
+
+        // 簡約鳥居與富士山幾何圖騰
+        ctx.fillStyle = '#F7F5F0';
+        // 鳥居頂橫樑
+        ctx.beginPath();
+        ctx.roundRect(126, 136, 260, 26, 12);
+        ctx.fill();
+        // 鳥居次橫樑
+        ctx.fillRect(154, 186, 204, 18);
+        // 鳥居雙柱
+        ctx.fillRect(178, 152, 24, 132);
+        ctx.fillRect(310, 152, 24, 132);
+
+        // 底部文字標誌
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 54px "Noto Sans TC", Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('大阪・京都', size / 2, 356);
+
+        ctx.fillStyle = '#FDF4E6';
+        ctx.font = '600 32px Inter, sans-serif';
+        ctx.fillText('2026 TRIP', size / 2, 412);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.getElementById('apple-touch-icon');
+        const favLink = document.getElementById('app-favicon');
+        if (appleLink) appleLink.href = pngDataUrl;
+        if (favLink) favLink.href = pngDataUrl;
+      } catch (err) {
+        // 忽略舊版瀏覽器繪圖限制
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupAppIcons();
+      loadSavedState();
+      const memoEl = document.getElementById('personal-memo');
+      if (memoEl) {
+        memoEl.addEventListener('input', saveMemoState);
+      }
+
+      updateProgressText();
+      renderTabs();
+      if (isOverviewActive) {
+        renderOverviewContent();
+      } else {
+        const firstItem = itineraryData[currentDayIndex] && itineraryData[currentDayIndex].items[0];
+        selectedPinId = firstItem ? firstItem.id : null;
+        renderDayContent();
+      }
+    });
+  </script>
+</body>
+</html>
